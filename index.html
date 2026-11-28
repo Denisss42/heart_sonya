@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>I LOVE YOU, SONYA</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #100b18;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      touch-action: none;
+      user-select: none;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .controls {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 10;
+    }
+    button {
+      background: rgba(255, 255, 255, 0.10);
+      color: rgba(255, 240, 248, 0.9);
+      border: 1px solid rgba(255, 210, 232, 0.28);
+      backdrop-filter: blur(10px);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    button:active {
+      transform: scale(0.95);
+      background: rgba(255, 255, 255, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div class="controls">
+    <button id="themeBtn" type="button">Тема</button>
+    <button id="replayBtn" type="button">Повтор</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+    const themeBtn = document.getElementById("themeBtn");
+    const replayBtn = document.getElementById("replayBtn");
+
+    const themes = [
+      {
+        bg: "#100b18",
+        heartBack: "#871642",
+        heartFront: "#eb3776",
+        heartOutline: "#ffb9d7",
+        heartHighlight: "rgba(255, 175, 205, 0.24)",
+        heartAura: "rgba(255, 85, 145, 0.16)",
+        topText: "#ffcde4",
+        subText: "#ebc3ff",
+        accents: ["#ff6eaa", "#ffb9dc", "#c396ff", "#ffe4f0"]
+      },
+      {
+        bg: "#120e1e",
+        heartBack: "#5c2a8a",
+        heartFront: "#b25cf5",
+        heartOutline: "#e8cdff",
+        heartHighlight: "rgba(240, 215, 255, 0.24)",
+        heartAura: "rgba(165, 105, 255, 0.16)",
+        topText: "#f2e1ff",
+        subText: "#ffc3e4",
+        accents: ["#c891ff", "#f5b4eb", "#a5d2ff", "#ffebfa"]
+      },
+      {
+        bg: "#0a0f1c",
+        heartBack: "#164e80",
+        heartFront: "#37b9f5",
+        heartOutline: "#b9f2ff",
+        heartHighlight: "rgba(205, 248, 255, 0.24)",
+        heartAura: "rgba(65, 200, 255, 0.16)",
+        topText: "#c3f5ff",
+        subText: "#ffb9da",
+        accents: ["#50d7ff", "#ff7db9", "#91ffdc", "#e1f8ff"]
+      }
+    ];
+
+    let themeIdx = 0;
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initBackground();
+    }
+
+    function heartPoint(t, scale) {
+      const x = 16 * Math.pow(Math.sin(t), 3);
+      const y = -(
+        13 * Math.cos(t) -
+        5 * Math.cos(2 * t) -
+        2 * Math.cos(3 * t) -
+        Math.cos(4 * t)
+      );
+      return { x: x * scale, y: y * scale };
+    }
+
+    function projectYaw3D(localPt, center, yawRad, zDepth) {
+      const cosY = Math.cos(yawRad);
+      const sinY = Math.sin(yawRad);
+      let depth = 1 + (zDepth + sinY * localPt.x * 0.0022);
+      depth = Math.max(0.72, Math.min(1.35, depth));
+      return {
+        x: center.x + localPt.x * cosY * depth,
+        y: center.y + localPt.y * depth
+      };
+    }
+
+    let bokehs = [];
+    let stars = [];
+    let sparks = [];
+
+    function initBackground() {
+      bokehs = Array.from({ length: 7 }, (_, i) => ({
+        baseX: Math.random() * width,
+        baseY: Math.random() * height * 0.85,
+        radius: Math.min(width, height) * (0.08 + Math.random() * 0.09),
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.55 + Math.random() * 0.55,
+        parallax: 0.03 + Math.random() * 0.04,
+        colorIndex: i % 4
+      }));
+
+      stars = Array.from({ length: 85 }, (_, i) => ({
+        baseX: Math.random() * width,
+        baseY: Math.random() * height,
+        radius: 1.2 + Math.random() * 2.6,
+        phase: Math.random() * Math.PI * 2,
+        speed: 1.1 + Math.random() * 2.2,
+        parallax: 0.015 + Math.random() * 0.045,
+        colorIndex: i % 4
+      }));
+    }
+
+    function spawnBurst(x, y, count, minSpd, maxSpd, includeHearts) {
+      const acc = themes[themeIdx].accents;
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const spd = minSpd + Math.random() * (maxSpd - minSpd);
+        const isHeart = includeHearts && (i % 3 === 0);
+        const maxLife = 0.8 + Math.random() * 0.75;
+        sparks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * spd,
+          vy: Math.sin(angle) * spd,
+          life: maxLife,
+          maxLife,
+          radius: isHeart ? (0.36 + Math.random() * 0.28) : (1.8 + Math.random() * 2.8),
+          isHeart,
+          color: acc[Math.floor(Math.random() * acc.length)]
+        });
+      }
+    }
+
+    function spawnRing(center, baseScale, yawRad, count) {
+      const acc = themes[themeIdx].accents;
+      for (let i = 0; i < count; i++) {
+        const t = (Math.PI * 2 * i) / count;
+        const pLocal = heartPoint(t, baseScale * 1.04);
+        const worldPt = projectYaw3D(pLocal, center, yawRad, 0.04);
+        const dx = worldPt.x - center.x;
+        const dy = worldPt.y - center.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const spd = 120 + Math.random() * 80;
+        sparks.push({
+          x: worldPt.x,
+          y: worldPt.y,
+          vx: (dx / len) * spd,
+          vy: (dy / len) * spd,
+          life: 0.85,
+          maxLife: 0.85,
+          radius: i % 2 === 0 ? 0.34 : 2.4,
+          isHeart: i % 2 === 0,
+          color: acc[i % 4]
+        });
+      }
+    }
+
+    function spawnTrail(x, y) {
+      const acc = themes[themeIdx].accents;
+      const angle = Math.random() * Math.PI * 2;
+      const spd = 12 + Math.random() * 32;
+      const isHeart = Math.random() < 0.5;
+      const maxLife = 0.65 + Math.random() * 0.4;
+      sparks.push({
+        x: x + (Math.random() * 14 - 7),
+        y: y + (Math.random() * 14 - 7),
+        vx: Math.cos(angle) * spd,
+        vy: Math.sin(angle) * spd - 12,
+        life: maxLife,
+        maxLife,
+        radius: isHeart ? 0.3 : (1.6 + Math.random() * 2),
+        isHeart,
+        color: acc[Math.floor(Math.random() * acc.length)]
+      });
+    }
+
+    function drawMiniHeart(x, y, scale, color, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      const segs = 22;
+      for (let i = 0; i <= segs; i++) {
+        const t = (Math.PI * 2 * i) / segs;
+        const p = heartPoint(t, scale);
+        if (i === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawAnimatedText(text, topY, fontSize, color, elapsed, startTime, step, waveAmp = 3) {
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+
+      const chars = Array.from(text);
+      const spacing = fontSize * 0.62;
+      const totalWidth = (chars.length - 1) * spacing;
+      const startX = width * 0.5 - totalWidth * 0.5;
+
+      chars.forEach((ch, idx) => {
+        const appear = startTime + idx * step;
+        const p = Math.max(0, Math.min(1, (elapsed - appear) / 0.28));
+        if (p <= 0) return;
+
+        const inv = 1 - p;
+        const scale = 1 - inv * inv * (1.7 * inv - 0.7);
+        const waveY = Math.sin(elapsed * 2.8 + idx * 0.45) * waveAmp * p;
+        const x = startX + idx * spacing;
+        const y = topY + waveY;
+
+        ctx.save();
+        ctx.translate(x, y + fontSize * 0.5);
+        ctx.scale(scale, scale);
+        ctx.globalAlpha = p;
+        ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+        ctx.fillStyle = color;
+        ctx.fillText(ch, 0, -fontSize * 0.5);
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    let elapsed = 0;
+    let lastTime = performance.now();
+    let heartJolt = 0;
+    let orbitTimer = 0;
+    let trailTimer = 0;
+    let pointerDown = false;
+    let pointerPos = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.4 };
+    let lastTap = 0;
+
+    let currentHeartCenter = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.36 };
+    let currentBaseScale = 10;
+    let currentYaw = 0;
+
+    function triggerReplay() {
+      elapsed = 0;
+      heartJolt = 0;
+      sparks = [];
+    }
+
+    themeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      themeIdx = (themeIdx + 1) % themes.length;
+    });
+
+    replayBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      triggerReplay();
+    });
+
+    canvas.addEventListener("pointerdown", (e) => {
+      pointerDown = true;
+      pointerPos = { x: e.clientX, y: e.clientY };
+
+      const now = performance.now();
+      if (now - lastTap < 320) {
+        triggerReplay();
+        lastTap = 0;
+        return;
+      }
+      lastTap = now;
+
+      const dist = Math.hypot(pointerPos.x - currentHeartCenter.x, pointerPos.y - currentHeartCenter.y);
+      if (dist <= currentBaseScale * 15.5) {
+        heartJolt = 1;
+        spawnRing(currentHeartCenter, currentBaseScale, currentYaw, 26);
+      }
+      spawnBurst(pointerPos.x, pointerPos.y, 26, 40, 210, true);
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      pointerPos = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener("pointerup", () => {
+      pointerDown = false;
+    });
+
+    window.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      triggerReplay();
+    });
+
+    window.addEventListener("resize", resize);
+    resize();
+
+    function frame(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      elapsed += dt;
+      if (heartJolt > 0) heartJolt = Math.max(0, heartJolt - dt * 3.5);
+
+      const theme = themes[themeIdx];
+      const mouseOffset = {
+        x: pointerPos.x - width * 0.5,
+        y: pointerPos.y - height * 0.5
+      };
+
+      if (pointerDown) {
+        trailTimer += dt;
+        if (trailTimer >= 0.025) {
+          trailTimer = 0;
+          spawnTrail(pointerPos.x, pointerPos.y);
+        }
+      }
+
+      const drawProgress = Math.max(0, Math.min(1, elapsed / 1.35));
+      const easedDraw = 1 - Math.pow(1 - drawProgress, 3);
+      const beatPhase = Math.max(0, elapsed - 1.35);
+      const joltWave = Math.sin(heartJolt * Math.PI) * 0.14;
+      const beat = 1 + 0.07 * Math.sin(beatPhase * 4.2) + 0.025 * Math.sin(beatPhase * 8.4) + joltWave;
+
+      const minDim = Math.min(width, height);
+      const baseScale = (minDim / 720) * 11.4 * beat;
+      const normX = Math.max(-1, Math.min(1, mouseOffset.x / (width * 0.5 || 1)));
+      const yawRad = normX * 0.34 + 0.06 * Math.sin(elapsed * 1.6);
+
+      const heartCenter = {
+        x: width * 0.5 + mouseOffset.x * 0.03,
+        y: height * 0.36 + mouseOffset.y * 0.025
+      };
+
+      currentHeartCenter = heartCenter;
+      currentBaseScale = baseScale;
+      currentYaw = yawRad;
+
+      orbitTimer += dt;
+      if (orbitTimer >= 0.045 && easedDraw > 0.15) {
+        orbitTimer = 0;
+        const t = Math.random() * easedDraw * Math.PI * 2;
+        const pLocal = heartPoint(t, baseScale * 1.03);
+        const worldPt = projectYaw3D(pLocal, heartCenter, yawRad, 0.04);
+        const out = heartPoint(t, 1);
+        const len = Math.hypot(out.x, out.y) || 1;
+        const isHeart = Math.random() < 0.25;
+        const maxLife = 0.85 + Math.random() * 0.65;
+
+        sparks.push({
+          x: worldPt.x,
+          y: worldPt.y,
+          vx: (out.x / len) * (16 + Math.random() * 24),
+          vy: (out.y / len) * (16 + Math.random() * 24) - 14,
+          life: maxLife,
+          maxLife,
+          radius: isHeart ? 0.32 : (1.8 + Math.random() * 2.2),
+          isHeart,
+          color: theme.accents[Math.floor(Math.random() * theme.accents.length)]
+        });
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        const dx = pointerPos.x - sp.x;
+        const dy = pointerPos.y - sp.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 1 && dist < 165) {
+          const factor = (1 - dist / 165) * dt;
+          if (pointerDown) {
+            sp.vx += (dx / dist) * 260 * factor;
+            sp.vy += (dy / dist) * 260 * factor;
+          } else {
+            sp.vx -= (dx / dist) * 180 * factor;
+            sp.vy -= (dy / dist) * 180 * factor;
+          }
+        }
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.vx *= 0.965;
+        sp.vy *= 0.965;
+        sp.life -= dt;
+        if (sp.life <= 0) sparks.splice(i, 1);
+      }
+
+      // Отрисовка фона
+      ctx.fillStyle = theme.bg;
+      ctx.fillRect(0, 0, width, height);
+
+      for (const b of bokehs) {
+        const breath = 0.85 + 0.15 * Math.sin(elapsed * b.speed + b.phase);
+        const driftX = Math.sin(elapsed * 0.45 + b.phase) * 14;
+        const driftY = Math.cos(elapsed * 0.38 + b.phase) * 10;
+        const bx = b.baseX + driftX - mouseOffset.x * b.parallax;
+        const by = b.baseY + driftY - mouseOffset.y * b.parallax;
+        const r = b.radius * breath;
+
+        ctx.save();
+        ctx.globalAlpha = 0.085 * breath;
+        ctx.fillStyle = theme.accents[b.colorIndex];
+        ctx.beginPath();
+        ctx.arc(bx, by, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (const s of stars) {
+        const glow = 0.45 + 0.55 * Math.sin(elapsed * s.speed + s.phase);
+        let sx = s.baseX - mouseOffset.x * s.parallax;
+        let sy = s.baseY - mouseOffset.y * s.parallax;
+
+        const awayX = sx - pointerPos.x;
+        const awayY = sy - pointerPos.y;
+        const d = Math.hypot(awayX, awayY);
+        if (d > 1 && d < 95) {
+          const push = (1 - d / 95) * 10;
+          sx += (awayX / d) * push;
+          sy += (awayY / d) * push;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = glow * 0.85;
+        ctx.fillStyle = theme.accents[s.colorIndex];
+        ctx.beginPath();
+        ctx.arc(sx, sy, s.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (const sp of sparks) {
+        const ratio = Math.max(0, Math.min(1, sp.life / sp.maxLife));
+        if (sp.isHeart) {
+          drawMiniHeart(sp.x, sp.y, sp.radius * (0.55 + 0.45 * ratio), sp.color, ratio * 0.92);
+        } else {
+          ctx.save();
+          ctx.globalAlpha = ratio * 0.92;
+          ctx.fillStyle = sp.color;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, Math.max(0.5, sp.radius * ratio), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Отрисовка объёмного сердца
+      const totalSegments = 160;
+      const activeSegments = Math.max(3, Math.floor(easedDraw * totalSegments));
+      const alphaMain = Math.max(0, Math.min(1, easedDraw * 1.35));
+
+      function traceHeartLayer(calcPt, zDepth) {
+        ctx.beginPath();
+        for (let i = 0; i < activeSegments; i++) {
+          const frac = activeSegments > 1 ? i / (activeSegments - 1) : 0;
+          const t = frac * easedDraw * Math.PI * 2;
+          const pt = projectYaw3D(calcPt(t), heartCenter, yawRad, zDepth);
+          if (i === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        }
+      }
+
+      ctx.save();
+      ctx.globalAlpha = alphaMain * 0.16;
+      ctx.fillStyle = theme.heartAura;
+      traceHeartLayer((t) => heartPoint(t, baseScale * 1.08), -0.02);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.globalAlpha = alphaMain;
+      ctx.fillStyle = theme.heartBack;
+      traceHeartLayer((t) => {
+        const p = heartPoint(t, baseScale);
+        return { x: p.x, y: p.y + 4 };
+      }, -0.06);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.globalAlpha = alphaMain;
+      ctx.fillStyle = theme.heartFront;
+      ctx.strokeStyle = theme.heartOutline;
+      ctx.lineWidth = 2.5;
+      traceHeartLayer((t) => heartPoint(t, baseScale), 0.04);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.globalAlpha = alphaMain * 0.24;
+      ctx.fillStyle = theme.heartHighlight;
+      traceHeartLayer((t) => {
+        const p = heartPoint(t, baseScale);
+        return { x: p.x * 0.58 - 18, y: p.y * 0.52 - 18 };
+      }, 0.09);
+      ctx.fill();
+      ctx.restore();
+
+      // Надписи
+      const topFont = Math.max(22, Math.min(40, width * 0.042));
+      const subFont = Math.max(15, Math.min(25, width * 0.027));
+      const topY = Math.min(height * 0.72, heartCenter.y + baseScale * 15.5 + 18);
+      const subY = topY + topFont + 14;
+
+      drawAnimatedText("I LOVE YOU, SONYA", topY, topFont, theme.topText, elapsed, 0.7, 0.055, 3);
+      drawAnimatedText("Я УЖЕ СКУЧАЮ, ЛЮБИМАЯ ;(", subY, subFont, theme.subText, elapsed, 1.45, 0.032, 2.5);
+
+      requestAnimationFrame(frame);
+    }
+
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
