@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>I LOVE YOU, SONYA — 3D</title>
+  <title>I LOVE YOU, SONYA — 3D Neon</title>
   <style>
     * {
       box-sizing: border-box;
@@ -15,7 +15,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #0d0816;
+      background: #090512;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       touch-action: none;
       user-select: none;
@@ -45,8 +45,8 @@
       font-size: clamp(22px, 5.2vw, 40px);
       font-weight: 800;
       letter-spacing: 0.06em;
-      color: #ffd0e6;
-      text-shadow: 0 0 22px rgba(255, 110, 175, 0.45);
+      color: #ffd6eb;
+      text-shadow: 0 0 12px rgba(255, 70, 155, 0.85), 0 0 28px rgba(255, 45, 135, 0.55);
       transition: color 0.3s ease, text-shadow 0.3s ease;
     }
     .title-sub {
@@ -54,8 +54,8 @@
       font-size: clamp(14px, 3.6vw, 23px);
       font-weight: 600;
       letter-spacing: 0.03em;
-      color: #e8c4ff;
-      text-shadow: 0 0 16px rgba(190, 130, 255, 0.35);
+      color: #edd0ff;
+      text-shadow: 0 0 10px rgba(185, 95, 255, 0.8), 0 0 24px rgba(150, 60, 255, 0.45);
       transition: color 0.3s ease, text-shadow 0.3s ease;
     }
     .controls {
@@ -65,14 +65,15 @@
     }
     button {
       background: rgba(255, 255, 255, 0.11);
-      color: rgba(255, 245, 250, 0.95);
-      border: 1px solid rgba(255, 215, 236, 0.3);
+      color: rgba(255, 245, 250, 0.96);
+      border: 1px solid rgba(255, 170, 220, 0.42);
+      box-shadow: 0 0 14px rgba(255, 85, 165, 0.22);
       backdrop-filter: blur(10px);
-      padding: 8px 15px;
+      padding: 8px 16px;
       border-radius: 999px;
       font-size: 13px;
       cursor: pointer;
-      transition: transform 0.15s ease, background 0.2s ease;
+      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
     }
     button:active {
       transform: scale(0.95);
@@ -94,7 +95,7 @@
       <div class="title-sub" id="subLabel">Я УЖЕ СКУЧАЮ, ЛЮБИМАЯ ;(</div>
     </div>
     <div class="controls">
-      <button id="themeBtn" type="button">Тема</button>
+      <button id="themeBtn" type="button">Неон-тема</button>
       <button id="replayBtn" type="button">Повтор</button>
     </div>
   </div>
@@ -109,46 +110,55 @@
 
     const themes = [
       {
-        bg: 0x0d0816,
-        fog: 0x0d0816,
-        heartColor: 0xe83474,
-        emissive: 0x420820,
-        rimColor: 0xff9ec7,
-        pointA: 0xff66aa,
-        pointB: 0xb97aff,
-        mainText: "#ffd0e6",
-        mainShadow: "0 0 22px rgba(255, 110, 175, 0.45)",
-        subText: "#e8c4ff",
-        subShadow: "0 0 16px rgba(190, 130, 255, 0.35)",
-        accents: [0xff6eaa, 0xffb9dc, 0xc396ff, 0xffe4f0]
+        bg: 0x090512,
+        fog: 0x090512,
+        heartColor: 0xff2a78,
+        emissive: 0x7a0936,
+        neonEdge: 0xff70ba,
+        arrowShaft: 0xffd6ec,
+        arrowGlow: 0xff3b94,
+        ringColor: 0xff4da6,
+        pointA: 0xff2e8a,
+        pointB: 0xb84dff,
+        mainText: "#ffd6eb",
+        mainShadow: "0 0 12px rgba(255, 70, 155, 0.85), 0 0 28px rgba(255, 45, 135, 0.55)",
+        subText: "#edd0ff",
+        subShadow: "0 0 10px rgba(185, 95, 255, 0.8), 0 0 24px rgba(150, 60, 255, 0.45)",
+        accents: [0xff3b94, 0xff99cc, 0xc266ff, 0xffe6f2]
       },
       {
-        bg: 0x100b1f,
-        fog: 0x100b1f,
-        heartColor: 0x9f52f2,
-        emissive: 0x2b1054,
-        rimColor: 0xe2beff,
-        pointA: 0xc58aff,
-        pointB: 0xff8ad4,
-        mainText: "#f2e1ff",
-        mainShadow: "0 0 22px rgba(195, 140, 255, 0.45)",
-        subText: "#ffc6e6",
-        subShadow: "0 0 16px rgba(255, 140, 200, 0.35)",
-        accents: [0xc891ff, 0xf5b4eb, 0xa5d2ff, 0xffebfa]
+        bg: 0x080b19,
+        fog: 0x080b19,
+        heartColor: 0x24b8ff,
+        emissive: 0x073b66,
+        neonEdge: 0x8ae8ff,
+        arrowShaft: 0xe6fbff,
+        arrowGlow: 0x18c4ff,
+        ringColor: 0x38d0ff,
+        pointA: 0x18c4ff,
+        pointB: 0xff3da6,
+        mainText: "#ccf6ff",
+        mainShadow: "0 0 12px rgba(36, 196, 255, 0.9), 0 0 28px rgba(24, 150, 255, 0.55)",
+        subText: "#ffd1eb",
+        subShadow: "0 0 10px rgba(255, 75, 170, 0.8), 0 0 24px rgba(255, 50, 150, 0.45)",
+        accents: [0x24c8ff, 0xff4da6, 0x7affdf, 0xe8fbff]
       },
       {
-        bg: 0x080e1c,
-        fog: 0x080e1c,
-        heartColor: 0x2eb2f2,
-        emissive: 0x072942,
-        rimColor: 0xaef0ff,
-        pointA: 0x55d8ff,
-        pointB: 0xff78b8,
-        mainText: "#c6f5ff",
-        mainShadow: "0 0 22px rgba(85, 215, 255, 0.45)",
-        subText: "#ffbddc",
-        subShadow: "0 0 16px rgba(255, 120, 184, 0.35)",
-        accents: [0x50d7ff, 0xff7db9, 0x91ffdc, 0xe1f8ff]
+        bg: 0x0e0618,
+        fog: 0x0e0618,
+        heartColor: 0xa63dff,
+        emissive: 0x380b69,
+        neonEdge: 0xd99cff,
+        arrowShaft: 0xf7e8ff,
+        arrowGlow: 0xb84dff,
+        ringColor: 0xff42b3,
+        pointA: 0xb84dff,
+        pointB: 0xff369b,
+        mainText: "#f3dcff",
+        mainShadow: "0 0 12px rgba(175, 75, 255, 0.9), 0 0 28px rgba(145, 45, 255, 0.55)",
+        subText: "#ffd1ea",
+        subShadow: "0 0 10px rgba(255, 65, 165, 0.82), 0 0 24px rgba(255, 40, 145, 0.45)",
+        accents: [0xb84dff, 0xff42b3, 0x6ef2ff, 0xfaf0ff]
       }
     ];
 
@@ -156,42 +166,46 @@
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(themes[0].bg);
-    scene.fog = new THREE.FogExp2(themes[0].fog, 0.028);
+    scene.fog = new THREE.FogExp2(themes[0].fog, 0.025);
 
     const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 120);
-    camera.position.set(0, 0.4, 15);
+    camera.position.set(0, 0.45, 15.5);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.25;
     document.body.prepend(renderer.domElement);
 
     // Освещение
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+    const ambientLight = new THREE.AmbientLight(0xdcc8ff, 0.65);
     scene.add(ambientLight);
 
-    const dirLight = new THREE.DirectionalLight(0xfff0f7, 2.1);
-    dirLight.position.set(6, 9, 10);
-    scene.add(dirLight);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.0);
+    keyLight.position.set(6, 9, 10);
+    scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(themes[0].rimColor, 1.4);
+    const rimLight = new THREE.DirectionalLight(themes[0].neonEdge, 1.8);
     rimLight.position.set(-7, -4, -6);
     scene.add(rimLight);
 
-    const pointLightA = new THREE.PointLight(themes[0].pointA, 4.5, 26);
-    pointLightA.position.set(4, 2, 5);
+    const pointLightA = new THREE.PointLight(themes[0].pointA, 6.5, 28);
+    pointLightA.position.set(3.5, 2.2, 4.5);
     scene.add(pointLightA);
 
-    const pointLightB = new THREE.PointLight(themes[0].pointB, 4.0, 26);
-    pointLightB.position.set(-4, -2, 4);
+    const pointLightB = new THREE.PointLight(themes[0].pointB, 6.0, 28);
+    pointLightB.position.set(-3.5, -1.8, 4.5);
     scene.add(pointLightB);
 
-    // 3D-форма сердца
-    function createHeartShape(scale = 0.17) {
+    // Главная группа: сердце + стрела + неоновый ореол
+    const heroGroup = new THREE.Group();
+    heroGroup.position.set(0, 0.8, 0);
+    scene.add(heroGroup);
+
+    function createHeartShape(scale = 0.16) {
       const shape = new THREE.Shape();
-      const steps = 96;
+      const steps = 110;
       for (let i = 0; i <= steps; i++) {
         const t = (i / steps) * Math.PI * 2;
         const x = 16 * Math.pow(Math.sin(t), 3) * scale;
@@ -207,35 +221,145 @@
       return shape;
     }
 
-    const heartShape = createHeartShape(0.16);
-    const extrudeSettings = {
-      depth: 0.9,
+    const heartShape = createHeartShape(0.155);
+    const heartGeo = new THREE.ExtrudeGeometry(heartShape, {
+      depth: 0.85,
       bevelEnabled: true,
       bevelSegments: 8,
       steps: 1,
-      bevelSize: 0.24,
-      bevelThickness: 0.28,
-      curveSegments: 48
-    };
-
-    const heartGeo = new THREE.ExtrudeGeometry(heartShape, extrudeSettings);
+      bevelSize: 0.22,
+      bevelThickness: 0.25,
+      curveSegments: 52
+    });
     heartGeo.center();
 
     const heartMat = new THREE.MeshPhysicalMaterial({
       color: themes[0].heartColor,
       emissive: themes[0].emissive,
-      roughness: 0.22,
-      metalness: 0.08,
-      clearcoat: 0.85,
-      clearcoatRoughness: 0.15
+      emissiveIntensity: 0.85,
+      roughness: 0.18,
+      metalness: 0.12,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.12
     });
 
     const heartMesh = new THREE.Mesh(heartGeo, heartMat);
-    heartMesh.position.set(0, 0.75, 0);
-    scene.add(heartMesh);
+    heroGroup.add(heartMesh);
+
+    // Неоновый светящийся контур вокруг сердца
+    const outlinePoints = [];
+    const outlineSteps = 128;
+    for (let i = 0; i <= outlineSteps; i++) {
+      const t = (i / outlineSteps) * Math.PI * 2;
+      const p = createHeartShape(0.168).getPoint(i / outlineSteps);
+      outlinePoints.push(new THREE.Vector3(p.x, p.y - 0.18, 0));
+    }
+    const outlineCurve = new THREE.CatmullRomCurve3(outlinePoints, true);
+    const neonTubeGeo = new THREE.TubeGeometry(outlineCurve, 140, 0.048, 12, true);
+    const neonTubeMat = new THREE.MeshBasicMaterial({
+      color: themes[0].neonEdge,
+      transparent: true,
+      opacity: 0.92
+    });
+    const neonHeartOutline = new THREE.Mesh(neonTubeGeo, neonTubeMat);
+    heroGroup.add(neonHeartOutline);
+
+    // Неоновые кольца-аура вокруг сердца
+    const ringGeo1 = new THREE.TorusGeometry(2.75, 0.026, 12, 96);
+    const ringMat1 = new THREE.MeshBasicMaterial({
+      color: themes[0].ringColor,
+      transparent: true,
+      opacity: 0.55,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const neonRing1 = new THREE.Mesh(ringGeo1, ringMat1);
+    neonRing1.rotation.set(1.15, 0.35, 0.2);
+    heroGroup.add(neonRing1);
+
+    const ringGeo2 = new THREE.TorusGeometry(3.2, 0.02, 12, 96);
+    const ringMat2 = new THREE.MeshBasicMaterial({
+      color: themes[0].pointB,
+      transparent: true,
+      opacity: 0.42,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const neonRing2 = new THREE.Mesh(ringGeo2, ringMat2);
+    neonRing2.rotation.set(-0.95, 0.6, -0.3);
+    heroGroup.add(neonRing2);
+
+    // Стрела, пронзающая сердце по диагонали
+    const arrowGroup = new THREE.Group();
+    heroGroup.add(arrowGroup);
+
+    const shaftMat = new THREE.MeshStandardMaterial({
+      color: themes[0].arrowShaft,
+      emissive: themes[0].arrowGlow,
+      emissiveIntensity: 0.75,
+      roughness: 0.2,
+      metalness: 0.25
+    });
+
+    const tipMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      emissive: themes[0].neonEdge,
+      emissiveIntensity: 1.1,
+      roughness: 0.15,
+      metalness: 0.3
+    });
+
+    const featherMat = new THREE.MeshStandardMaterial({
+      color: themes[0].neonEdge,
+      emissive: themes[0].arrowGlow,
+      emissiveIntensity: 0.65,
+      roughness: 0.35
+    });
+
+    // Древко стрелы (вдоль оси X, затем наклоняем группу)
+    const shaftGeo = new THREE.CylinderGeometry(0.055, 0.055, 7.2, 16);
+    shaftGeo.rotateZ(Math.PI / 2);
+    const shaftMesh = new THREE.Mesh(shaftGeo, shaftMat);
+    arrowGroup.add(shaftMesh);
+
+    // Неоновая оболочка древка
+    const shaftGlowGeo = new THREE.CylinderGeometry(0.11, 0.11, 7.25, 16);
+    shaftGlowGeo.rotateZ(Math.PI / 2);
+    const shaftGlowMat = new THREE.MeshBasicMaterial({
+      color: themes[0].arrowGlow,
+      transparent: true,
+      opacity: 0.28,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const shaftGlowMesh = new THREE.Mesh(shaftGlowGeo, shaftGlowMat);
+    arrowGroup.add(shaftGlowMesh);
+
+    // Наконечник стрелы (справа)
+    const tipGeo = new THREE.ConeGeometry(0.24, 0.72, 4);
+    tipGeo.rotateZ(-Math.PI / 2);
+    const tipMesh = new THREE.Mesh(tipGeo, tipMat);
+    tipMesh.position.set(3.85, 0, 0);
+    arrowGroup.add(tipMesh);
+
+    // Оперение стрелы (слева — две лопасти под углом)
+    const finGeo = new THREE.BoxGeometry(0.95, 0.36, 0.04);
+    const finTop = new THREE.Mesh(finGeo, featherMat);
+    finTop.position.set(-3.25, 0.16, 0);
+    finTop.rotation.z = 0.22;
+    arrowGroup.add(finTop);
+
+    const finBot = new THREE.Mesh(finGeo, featherMat);
+    finBot.position.set(-3.25, -0.16, 0);
+    finBot.rotation.z = -0.22;
+    arrowGroup.add(finBot);
+
+    // Наклон стрелы сквозь сердце
+    arrowGroup.rotation.z = 0.42;
+    arrowGroup.rotation.x = 0.18;
 
     // Звёздное поле в 3D
-    const starCount = 450;
+    const starCount = 480;
     const starPositions = new Float32Array(starCount * 3);
     for (let i = 0; i < starCount; i++) {
       starPositions[i * 3] = (Math.random() - 0.5) * 34;
@@ -245,10 +369,12 @@
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
     const starMat = new THREE.PointsMaterial({
-      color: themes[0].accents[1],
-      size: 0.13,
+      color: themes[0].neonEdge,
+      size: 0.14,
       transparent: true,
-      opacity: 0.85
+      opacity: 0.9,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
     });
     const starField = new THREE.Points(starGeo, starMat);
     scene.add(starField);
@@ -273,8 +399,8 @@
       const mat = new THREE.MeshStandardMaterial({
         color: col,
         emissive: col,
-        emissiveIntensity: 0.35,
-        roughness: 0.3,
+        emissiveIntensity: 0.85,
+        roughness: 0.25,
         metalness: 0.1,
         transparent: true,
         opacity: 1
@@ -316,10 +442,19 @@
       scene.fog.color.setHex(t.fog);
       heartMat.color.setHex(t.heartColor);
       heartMat.emissive.setHex(t.emissive);
-      rimLight.color.setHex(t.rimColor);
+      neonTubeMat.color.setHex(t.neonEdge);
+      ringMat1.color.setHex(t.ringColor);
+      ringMat2.color.setHex(t.pointB);
+      shaftMat.color.setHex(t.arrowShaft);
+      shaftMat.emissive.setHex(t.arrowGlow);
+      tipMat.emissive.setHex(t.neonEdge);
+      featherMat.color.setHex(t.neonEdge);
+      featherMat.emissive.setHex(t.arrowGlow);
+      shaftGlowMat.color.setHex(t.arrowGlow);
+      rimLight.color.setHex(t.neonEdge);
       pointLightA.color.setHex(t.pointA);
       pointLightB.color.setHex(t.pointB);
-      starMat.color.setHex(t.accents[1]);
+      starMat.color.setHex(t.neonEdge);
       mainLabel.style.color = t.mainText;
       mainLabel.style.textShadow = t.mainShadow;
       subLabel.style.color = t.subText;
@@ -334,7 +469,7 @@
     const pointerNDC = new THREE.Vector2(0, 0);
     const raycaster = new THREE.Raycaster();
 
-    function getPointerWorldPoint(zPlane = 0.75) {
+    function getPointerWorldPoint(zPlane = 0.8) {
       raycaster.setFromCamera(pointerNDC, camera);
       const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -zPlane);
       const hit = new THREE.Vector3();
@@ -373,12 +508,12 @@
       updatePointer(e.clientX, e.clientY);
 
       raycaster.setFromCamera(pointerNDC, camera);
-      const hits = raycaster.intersectObject(heartMesh, false);
+      const hits = raycaster.intersectObjects([heartMesh, shaftMesh, tipMesh], false);
       if (hits.length > 0) {
         jolt = 1;
-        spawnBurst3D(hits[0].point, 32, 1.25);
+        spawnBurst3D(hits[0].point, 34, 1.3);
       } else {
-        spawnBurst3D(getPointerWorldPoint(0.75), 22, 1.0);
+        spawnBurst3D(getPointerWorldPoint(0.8), 24, 1.0);
       }
     });
 
@@ -400,43 +535,48 @@
       elapsed += dt;
       if (jolt > 0) jolt = Math.max(0, jolt - dt * 3.2);
 
-      // Появление сердца
-      const intro = Math.min(1, elapsed / 1.1);
+      // Плавное появление + пульсация неона
+      const intro = Math.min(1, elapsed / 1.15);
       const easeIntro = 1 - Math.pow(1 - intro, 3);
+      const pulse = 0.85 + 0.15 * Math.sin(elapsed * 4.5);
       const beat = 1 + 0.065 * Math.sin(elapsed * 4.2) + 0.02 * Math.sin(elapsed * 8.4) + Math.sin(jolt * Math.PI) * 0.16;
       const s = easeIntro * beat;
-      heartMesh.scale.set(s, s, s);
 
-      // Плавный 3D-поворот к курсору/пальцу
+      heroGroup.scale.set(s, s, s);
+      neonTubeMat.opacity = 0.72 + 0.25 * pulse;
+      ringMat1.opacity = 0.38 + 0.22 * pulse;
+      ringMat2.opacity = 0.28 + 0.18 * pulse;
+      neonRing1.rotation.z += dt * 0.45;
+      neonRing2.rotation.y -= dt * 0.35;
+
+      // Плавный 3D-поворот всей композиции
       const targetRotY = pointerNDC.x * 0.65 + Math.sin(elapsed * 1.1) * 0.14;
       const targetRotX = -pointerNDC.y * 0.35 + Math.cos(elapsed * 0.9) * 0.06;
-      heartMesh.rotation.y += (targetRotY - heartMesh.rotation.y) * Math.min(1, dt * 7);
-      heartMesh.rotation.x += (targetRotX - heartMesh.rotation.x) * Math.min(1, dt * 7);
-      heartMesh.position.y = 0.75 + Math.sin(elapsed * 2.0) * 0.12;
+      heroGroup.rotation.y += (targetRotY - heroGroup.rotation.y) * Math.min(1, dt * 7);
+      heroGroup.rotation.x += (targetRotX - heroGroup.rotation.x) * Math.min(1, dt * 7);
+      heroGroup.position.y = 0.8 + Math.sin(elapsed * 2.0) * 0.12;
 
       starField.rotation.y = elapsed * 0.03 + pointerNDC.x * 0.12;
       starField.rotation.x = pointerNDC.y * 0.08;
 
-      // Шлейф при удержании пальца/мыши
       if (pointerDown) {
         trailTimer += dt;
         if (trailTimer >= 0.035) {
           trailTimer = 0;
-          spawnSparkAt(getPointerWorldPoint(0.75), Math.random() < 0.45, 0.55);
+          spawnSparkAt(getPointerWorldPoint(0.8), Math.random() < 0.45, 0.55);
         }
       }
 
-      // Лёгкие искры вокруг сердца
       orbitTimer += dt;
-      if (orbitTimer >= 0.14 && intro > 0.4) {
+      if (orbitTimer >= 0.13 && intro > 0.4) {
         orbitTimer = 0;
         const angle = Math.random() * Math.PI * 2;
         const pos = new THREE.Vector3(
-          Math.cos(angle) * 2.8,
-          0.75 + Math.sin(angle) * 2.4,
-          (Math.random() - 0.5) * 1.5
+          Math.cos(angle) * 2.9,
+          0.8 + Math.sin(angle) * 2.5,
+          (Math.random() - 0.5) * 1.6
         );
-        spawnSparkAt(pos, Math.random() < 0.35, 0.4);
+        spawnSparkAt(pos, Math.random() < 0.35, 0.42);
       }
 
       for (let i = activeSparks.length - 1; i >= 0; i--) {
